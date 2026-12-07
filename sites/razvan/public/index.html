@@ -1,102 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Razvan Predescu · Software developer</title>
-  <meta name="description" content="Razvan Predescu, creator of Automaton, open to contract or permanent software work." />
-  <style>
-    :root {
-      --paper: #fdfdfb;
-      --panel: #f3f2ee;
-      --card: #ffffff;
-      --ink: #17181c;
-      --soft: #55565e;
-      --line: #e2e0da;
-      --signal: #f26a1b;
-      --signal-ink: #a23d05;
-      --signal-wash: rgba(242, 106, 27, 0.11);
-      --display: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      --body: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-      color-scheme: light dark;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #121316;
-        --panel: #1b1c20;
-        --card: #202228;
-        --ink: #f1f0eb;
-        --soft: #a9aab1;
-        --line: #2c2d33;
-        --signal: #ff7a2e;
-        --signal-ink: #ffa36b;
-        --signal-wash: rgba(255, 122, 46, 0.13);
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.65 var(--body); }
-    a { color: inherit; text-decoration: none; }
-    h1, h2, h3, p, ul { margin: 0; }
-    h1, h2, h3 { font-family: var(--display); line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
-    .wrap { max-width: 780px; margin: 0 auto; padding: 0 20px; }
-    nav.top { border-bottom: 1px solid var(--line); }
-    nav.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
-    .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--signal); color: #17181c; display: grid; place-items: center; font-weight: 900; font-size: 14px; }
-    .soft { color: var(--soft); }
-    .eyebrow { font: 700 12px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--signal-ink); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font: 600 15px var(--body); border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
-    .btn.primary { background: var(--signal); border-color: var(--signal); color: #17181c; }
-    .btn.sm { padding: 8px 14px; font-size: 14px; }
-    main { padding: 64px 0 80px; display: grid; gap: 48px; }
-    header h1 { font-size: clamp(2.1rem, 4.5vw, 3.1rem); font-weight: 800; margin: 12px 0 18px; }
-    .lede { font-size: 1.1rem; color: var(--soft); }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: grid; gap: 16px; }
-    .card.accent { border: 2px solid var(--signal); }
-    .badge { display: inline-block; width: fit-content; padding: 4px 10px; border-radius: 999px; background: var(--signal-wash); color: var(--signal-ink); font: 700 11px var(--body); text-transform: uppercase; letter-spacing: .08em; }
-    ul.list { padding-left: 18px; color: var(--soft); display: grid; gap: 8px; }
-    footer { border-top: 1px solid var(--line); padding: 28px 0; font-size: 13px; color: var(--soft); }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Razvan Predescu · Software developer</title>
+<meta name="description" content="Razvan Predescu, creator of Automaton, open to contract work or permanent roles.">
+<style>
+:root{--bg:#fdfdfb;--card:#fff;--ink:#17181c;--soft:#55565e;--line:#e2e0da;--brand:#f26a1b;--brand-ink:#a23d05;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121316;--card:#1b1c20;--ink:#f1f0eb;--soft:#a9aab1;--line:#2c2d33;--brand:#ff7a2e;--brand-ink:#ffa36b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}h1,h2,h3,p,ul{margin:0}h1,h2,h3{line-height:1.1;letter-spacing:-.015em}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.note{background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:6px 16px}
+nav{border-bottom:1px solid var(--line)}nav .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-top:12px;padding-bottom:12px}
+.logo{font-weight:800;display:flex;gap:8px;align-items:center}.logo i{width:26px;height:26px;border-radius:8px;background:var(--brand)}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:15px}.right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;border:1.5px solid var(--ink);border-radius:10px;padding:9px 16px;font-weight:600;font-size:15px}.btn.p{background:var(--brand);border-color:var(--brand);color:#17181c}
+main{display:grid;gap:56px;padding-top:56px;padding-bottom:72px}
+.eye{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-ink)}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);margin:12px 0 16px;max-width:17ch}.lede{font-size:1.15rem;color:var(--soft);max-width:58ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}h2{font-size:1.5rem;margin-bottom:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}.card h3{font-size:1.1rem;margin-bottom:8px}.card p{color:var(--soft)}
+.ph{border-style:dashed}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}footer .wrap{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));padding-top:32px;padding-bottom:32px}
+footer b{display:block;color:var(--ink)}footer span{display:block}
+.btn.p:hover,.btn:hover{transform:translateY(-1px)}footer a{display:block}ul.list{padding-left:18px;margin-top:12px;color:var(--soft)}
+</style>
 </head>
 <body>
-  <nav class="top">
-    <div class="wrap">
-      <a class="brand" href="/"><span class="mark">R</span><span>Razvan Predescu</span></a>
-      <a class="btn primary sm" href="mailto:razvan.predescu@automaton.monster">Get in touch</a>
-    </div>
-  </nav>
-
-  <main class="wrap">
-    <header>
-      <p class="eyebrow">Software developer · open to work</p>
-      <h1>I build and run software people can host themselves.</h1>
-      <p class="lede">I'm Razvan, the creator of Automaton, an open-source platform for running apps on your own server. I'm looking for a contract or permanent role.</p>
-      <div class="row">
-        <a class="btn primary" href="mailto:razvan.predescu@automaton.monster">Email me →</a>
-        <a class="btn" href="https://github.com/rzvdaniel">GitHub</a>
-      </div>
-    </header>
-
-    <section class="card accent">
-      <span class="badge">My main project</span>
-      <h2>Automaton</h2>
-      <p class="soft">A self-hosted app platform, from the web interface and API to the installer, upgrades and backups.</p>
-      <ul class="list">
-        <li>.NET API and workers, with a Vue web interface and a command-line tool</li>
-        <li>Docker on Linux, with automatic HTTPS</li>
-        <li>Releases checked by installing them on a real server</li>
-      </ul>
-      <div class="row">
-        <a class="btn" href="https://automaton.monster/">Website</a>
-        <a class="btn" href="https://github.com/rzvdaniel/automaton">Source code</a>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="wrap">Running on <a href="https://automaton.monster/" style="text-decoration:underline">Automaton</a></div>
-  </footer>
+<nav aria-label="Main"><div class="wrap"><a href="https://automaton.monster/" class="logo"><i></i>Automaton</a><span class="links"><a href="https://automaton.monster/product">Product</a><a href="https://automaton.monster/use-cases">Use cases</a><a href="https://automaton.monster/catalog">Catalog</a><a href="https://automaton.monster/live">Live apps</a><a href="https://automaton.monster/docs/">Docs</a><a href="https://blog.automaton.monster">Blog</a><a href="https://github.com/rzvdaniel/automaton">GitHub</a></span><span class="right"><a href="https://automaton.monster/how-setup-works" class="btn">How setup works</a><a href="https://automaton.monster/get-started" class="btn p">Get started</a></span></div></nav>
+<main class="wrap">
+<header><p class="eye">Software developer · open to work</p><h1>I build and run software people can host themselves.</h1><p class="lede">I'm Razvan, and I built Automaton. I'm open to contract work or permanent roles.</p><div class="row"><a href="mailto:razvan.predescu@automaton.monster" class="btn p">Email me →</a><a href="https://github.com/rzvdaniel" class="btn">GitHub</a></div></header><section><h2>What I can do for your team</h2><div class="grid"><div class="card"><h3>Back end</h3><p>.NET APIs and background workers, with tests that run on every change.</p></div><div class="card"><h3>Web interfaces</h3><p>Vue apps that make server work understandable.</p></div><div class="card"><h3>Shipping and operations</h3><p>Docker on Linux, HTTPS, installers, upgrades, backups and restores.</p></div></div></section><section><h2>Work you can check</h2><div class="grid"><div class="card"><h3>One-command install</h3><p>From a fresh Linux server to a working platform. <a href="https://github.com/rzvdaniel/automaton/blob/main/scripts/install-automaton.sh">Read the script →</a></p></div><div class="card"><h3>Backups and restore</h3><p>What gets saved and how to bring it back. <a href="https://automaton.monster/docs/backup-restore">Read how →</a></p></div><div class="card"><h3>This page</h3><p>It runs as an app on Automaton, on my own server.</p></div></div></section>
+</main>
+<footer><div class="wrap"><div><b>Automaton</b><span>Open-source app platform for your own server. Apache 2.0.</span></div><div><b>Product</b><a href="https://automaton.monster/product">Overview</a><a href="https://automaton.monster/live">Apps</a><a href="https://automaton.monster/catalog">Catalog</a><a href="https://automaton.monster/roadmap">Roadmap</a></div><div><b>Start</b><a href="https://automaton.monster/how-setup-works">How setup works</a><a href="https://automaton.monster/get-started">Get started</a><a href="https://automaton.monster/cli">CLI</a></div><div><b>Project</b><a href="https://automaton.monster/docs/">Docs</a><a href="https://automaton.monster/docs/what-is-automaton">What is Automaton</a><a href="https://automaton.monster/docs/security">Security</a></div></div></footer>
 </body>
 </html>
