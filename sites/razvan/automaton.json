@@ -1,0 +1,54 @@
+{
+  "name": "Razvan Predescu",
+  "summary": "Personal page of Razvan Predescu, creator of Automaton.",
+  "application": {
+    "build": {
+      "image": "node:22-bookworm-slim",
+      "command": {
+        "executable": "sh",
+        "arguments": [
+          "-c",
+          "node --check server.js && mkdir -p dist && cp -r server.js public dist/"
+        ],
+        "workingDirectory": "."
+      },
+      "outputDirectory": "dist",
+      "timeoutSeconds": 300
+    },
+    "runtime": {
+      "image": "node:22-bookworm-slim",
+      "user": "1000:1000",
+      "command": {
+        "executable": "node",
+        "arguments": [
+          "server.js"
+        ],
+        "workingDirectory": "dist",
+        "environment": {},
+        "useShell": false
+      },
+      "port": 8080
+    },
+    "health": {
+      "path": "/health",
+      "startupTimeoutSeconds": 60
+    },
+    "storage": {
+      "dataDirectory": "data",
+      "mounts": []
+    },
+    "kind": "web",
+    "pages": [
+      {
+        "path": "/",
+        "label": "Home"
+      }
+    ],
+    "secrets": [],
+    "permissions": [],
+    "openPaths": [],
+    "settings": [],
+    "schedules": [],
+    "isStaticSite": false
+  }
+}
