@@ -1,6 +1,6 @@
 {
-  "name": "Automaton Services",
-  "summary": "Private cloud migration and handover for small organizations moving to their own servers with Automaton.",
+  "name": "Razvan Predescu",
+  "summary": "Personal page of Razvan Predescu, creator of Automaton.",
   "application": {
     "build": {
       "image": "node:22-bookworm-slim",
@@ -38,11 +38,10 @@
       "mounts": []
     },
     "kind": "web",
-    "description": "Public services website for Automaton: private cloud migration and handover.",
     "pages": [
       {
         "path": "/",
-        "label": "Services"
+        "label": "Home"
       }
     ],
     "secrets": [],

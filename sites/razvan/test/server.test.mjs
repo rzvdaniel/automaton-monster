@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { createServer } = require('../server.js');
 
-test('serves health and services homepage', async () => {
+test('serves health and the personal page', async () => {
   const server = createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
@@ -20,8 +20,7 @@ test('serves health and services homepage', async () => {
     const home = await fetch(`http://127.0.0.1:${port}/`);
     assert.equal(home.status, 200);
     const html = await home.text();
-    assert.match(html, /Automaton Services/);
-    assert.match(html, /Migrate &amp; Handover/);
+    assert.match(html, /open to work/);
     assert.match(html, /Razvan/);
     assert.match(html, /razvan\.predescu@automaton\.monster/);
   } finally {

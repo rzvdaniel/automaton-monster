@@ -53,7 +53,7 @@ function createServer() {
 }
 
 if (require.main === module) {
-  createServer().listen(PORT, '0.0.0.0', () => console.log(`Automaton Services listening on port ${PORT}`));
+  createServer().listen(PORT, '0.0.0.0', () => console.log(`Personal page listening on port ${PORT}`));
 }
 
 module.exports = { createServer };
