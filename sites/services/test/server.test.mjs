@@ -23,6 +23,7 @@ test('serves health and services homepage', async () => {
     assert.match(html, /Automaton Services/);
     assert.match(html, /Migrate &amp; Handover/);
     assert.match(html, /Razvan/);
+    assert.match(html, /razvan\.predescu@automaton\.monster/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
