@@ -1,0 +1,55 @@
+{
+  "name": "Automaton Services",
+  "summary": "Private cloud migration and handover for small organizations moving to their own servers with Automaton.",
+  "application": {
+    "build": {
+      "image": "node:22-bookworm-slim",
+      "command": {
+        "executable": "sh",
+        "arguments": [
+          "-c",
+          "node --check server.js && mkdir -p dist && cp -r server.js public dist/"
+        ],
+        "workingDirectory": "."
+      },
+      "outputDirectory": "dist",
+      "timeoutSeconds": 300
+    },
+    "runtime": {
+      "image": "node:22-bookworm-slim",
+      "user": "1000:1000",
+      "command": {
+        "executable": "node",
+        "arguments": [
+          "server.js"
+        ],
+        "workingDirectory": "dist",
+        "environment": {},
+        "useShell": false
+      },
+      "port": 8080
+    },
+    "health": {
+      "path": "/health",
+      "startupTimeoutSeconds": 60
+    },
+    "storage": {
+      "dataDirectory": "data",
+      "mounts": []
+    },
+    "kind": "web",
+    "description": "Public services website for Automaton: private cloud migration and handover.",
+    "pages": [
+      {
+        "path": "/",
+        "label": "Services"
+      }
+    ],
+    "secrets": [],
+    "permissions": [],
+    "openPaths": [],
+    "settings": [],
+    "schedules": [],
+    "isStaticSite": false
+  }
+}

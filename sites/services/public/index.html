@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automaton Services · Setup and migration</title>
+<meta name="description" content="Move your apps to your own server. Talk to Razvan, who built Automaton.">
+<style>
+:root{--bg:#fdfdfb;--card:#fff;--ink:#17181c;--soft:#55565e;--line:#e2e0da;--brand:#f26a1b;--brand-ink:#a23d05;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#121316;--card:#1b1c20;--ink:#f1f0eb;--soft:#a9aab1;--line:#2c2d33;--brand:#ff7a2e;--brand-ink:#ffa36b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}h1,h2,h3,p,ul{margin:0}h1,h2,h3{line-height:1.1;letter-spacing:-.015em}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.note{background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:6px 16px}
+nav{border-bottom:1px solid var(--line)}nav .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-top:12px;padding-bottom:12px}
+.logo{font-weight:800;display:flex;gap:8px;align-items:center}.logo i{width:26px;height:26px;border-radius:8px;background:var(--brand)}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:15px}.right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-block;border:1.5px solid var(--ink);border-radius:10px;padding:9px 16px;font-weight:600;font-size:15px}.btn.p{background:var(--brand);border-color:var(--brand);color:#17181c}
+main{display:grid;gap:56px;padding-top:56px;padding-bottom:72px}
+.eye{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-ink)}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);margin:12px 0 16px;max-width:17ch}.lede{font-size:1.15rem;color:var(--soft);max-width:58ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}h2{font-size:1.5rem;margin-bottom:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}.card h3{font-size:1.1rem;margin-bottom:8px}.card p{color:var(--soft)}
+.ph{border-style:dashed}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}footer .wrap{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));padding-top:32px;padding-bottom:32px}
+footer b{display:block;color:var(--ink)}footer span{display:block}
+.btn.p:hover,.btn:hover{transform:translateY(-1px)}footer a{display:block}ul.list{padding-left:18px;margin-top:12px;color:var(--soft)}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><div class="wrap"><a href="https://automaton.monster/" class="logo"><i></i>Automaton</a><span class="links"><a href="https://automaton.monster/product">Product</a><a href="https://automaton.monster/use-cases">Use cases</a><a href="https://automaton.monster/catalog">Catalog</a><a href="https://automaton.monster/live">Live apps</a><a href="https://automaton.monster/docs/">Docs</a><a href="https://blog.automaton.monster">Blog</a><a href="https://github.com/rzvdaniel/automaton">GitHub</a></span><span class="right"><a href="https://automaton.monster/how-setup-works" class="btn">How setup works</a><a href="https://automaton.monster/get-started" class="btn p">Get started</a></span></div></nav>
+<main class="wrap">
+<header><p class="eye">Self-hosted setup &amp; migration · taking first enquiries</p><h1>Your apps on your own server, set up and handed over.</h1><p class="lede">I help small businesses and teams move apps and internal tools onto their own Linux server using open-source Automaton, with HTTPS, access control and backups configured, and no lock-in.</p><div class="row"><a href="mailto:razvan.predescu@automaton.monster?subject=Self-Hosted%20Setup%20Inquiry" class="btn p">Tell me about your setup →</a><a href="https://automaton.monster/" class="btn">About Automaton</a></div></header><section><h2>Migrate &amp; Handover</h2><div class="card"><p>I set up Automaton on a server you own, move your apps and walk you through running it yourself.</p><ul class="list">
+        <li>Server setup, DNS, and automatic wildcard HTTPS (Let's Encrypt)</li>
+        <li>Up to 3 apps migrated or installed from open catalogs. Rewriting an app or moving large amounts of data is quoted separately</li>
+        <li>Team sign-in, per-app access, and secrets configured</li>
+        <li>Automated backups with a copy kept off the server, a test restore, and a handover walkthrough</li>
+        <li>30 days of email support after handover</li>
+      </ul></div></section><section><h2>How it works</h2><div class="grid"><div class="card"><h3>Start with a conversation</h3><p>Tell me what you run today and what bothers you.</p></div><div class="card"><h3>Agree scope and price</h3><p>Only if it makes sense for both of us.</p></div><div class="card"><h3>You own it</h3><p>The server, domain and data are yours from day one.</p></div></div></section><section><h2>Who you work with</h2><div class="card"><p>I'm Razvan, and I built Automaton. You work directly with me.</p><div class="row"><a href="mailto:razvan.predescu@automaton.monster?subject=Self-Hosted%20Setup%20Inquiry" class="btn p">Email me →</a></div></div></section>
+</main>
+<footer><div class="wrap"><div><b>Automaton</b><span>Open-source app platform for your own server. Apache 2.0.</span></div><div><b>Product</b><a href="https://automaton.monster/product">Overview</a><a href="https://automaton.monster/live">Apps</a><a href="https://automaton.monster/catalog">Catalog</a><a href="https://automaton.monster/roadmap">Roadmap</a></div><div><b>Start</b><a href="https://automaton.monster/how-setup-works">How setup works</a><a href="https://automaton.monster/get-started">Get started</a><a href="https://automaton.monster/cli">CLI</a></div><div><b>Project</b><a href="https://automaton.monster/docs/">Docs</a><a href="https://automaton.monster/docs/what-is-automaton">What is Automaton</a><a href="https://automaton.monster/docs/security">Security</a></div></div></footer>
+</body>
+</html>
