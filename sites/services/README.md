@@ -1,6 +1,6 @@
 # Automaton Services
 
-Standalone web app for `https://services.automaton.monster` presenting fixed-price private cloud migrations and optional managed care.
+Standalone web app for `https://services.automaton.monster` presenting a private cloud migration and handover offer.
 
 ## Run locally
 

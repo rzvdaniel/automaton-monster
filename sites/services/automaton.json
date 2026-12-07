@@ -1,6 +1,6 @@
 {
   "name": "Automaton Services",
-  "summary": "Private cloud migration and optional managed care for small organizations moving to their own servers with Automaton.",
+  "summary": "Private cloud migration and handover for small organizations moving to their own servers with Automaton.",
   "application": {
     "build": {
       "image": "node:22-bookworm-slim",
@@ -38,7 +38,7 @@
       "mounts": []
     },
     "kind": "web",
-    "description": "Public services website for Automaton: fixed-price private cloud migration, handover, and optional managed care.",
+    "description": "Public services website for Automaton: private cloud migration and handover.",
     "pages": [
       {
         "path": "/",

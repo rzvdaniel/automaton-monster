@@ -14,6 +14,9 @@ test('serves health and services homepage', async () => {
     assert.equal(health.status, 200);
     assert.equal(await health.text(), 'ok');
 
+    const bad = await fetch(`http://127.0.0.1:${port}//`);
+    assert.equal(bad.status, 400);
+
     const home = await fetch(`http://127.0.0.1:${port}/`);
     assert.equal(home.status, 200);
     const html = await home.text();
