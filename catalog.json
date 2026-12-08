@@ -45,6 +45,20 @@
       }
     },
     {
+      "id": "head-counter",
+      "name": "Head Counter",
+      "summary": "Tracks server and CLI installer downloads from public Automaton releases, excluding our own checks.",
+      "category": "Monitoring",
+      "folder": "tools/head-counter",
+      "commit": "a4d806853e6e6a7df61d1f294060c861d9891d60",
+      "minServerVersion": "0.2.168",
+      "permissions": [],
+      "movedFrom": {
+        "repo": "rzvdaniel/automaton-apps",
+        "folder": "maintenance/head-counter"
+      }
+    },
+    {
       "id": "untranslatable",
       "name": "Untranslatable",
       "summary": "A multiplayer word-bluffing game: find the words no other language has a word for.",
