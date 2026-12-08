@@ -101,6 +101,47 @@ class CounterTests(unittest.TestCase):
         self.assertEqual(data["since_start"]["cli_installs"], 6)
         self.assertEqual(data["github"][0]["others_cli"], 6)
 
+    def test_weekly_history_marks_missing_week_and_card_values(self):
+        today = dt.datetime.now(dt.timezone.utc).date()
+        monday = today - dt.timedelta(days=today.weekday())
+        day = lambda weeks, d=0: (monday - dt.timedelta(weeks=weeks) + dt.timedelta(days=d)).isoformat() + "T12:00:00+00:00"
+        self.app.snapshot({"1": counts(10, 20)}, day(4, 6 - 7))   # Sunday before week -3... baseline
+        self.app.snapshot({"1": counts(15, 30)}, day(3, 2))
+        # nothing in week -2: missing, not zero
+        self.app.snapshot({"1": counts(18, 31)}, day(1, 1))
+        self.app.snapshot({"1": counts(20, 41)}, day(0, 0))
+        history = self.app.summary()["history"]
+        self.assertEqual(len(history), 8)
+        by = {h["week"]: h for h in history}
+        week = lambda n: by[(monday - dt.timedelta(weeks=n)).isoformat()]
+        self.assertEqual((week(3)["server_installs"], week(3)["cli_installs"]), (5, 10))
+        self.assertIsNone(week(2)["server_installs"])
+        self.assertEqual((week(1)["server_installs"], week(1)["cli_installs"]), (3, 1))
+        self.assertEqual((week(0)["server_installs"], week(0)["cli_installs"]), (2, 10))
+        self.assertIsNone(week(7)["cli_installs"])
+        card = self.app.summary()["card"]
+        self.assertEqual(card["server_installs"]["value"], 2)
+        self.assertEqual(card["server_installs"]["change"], -1)
+        self.assertEqual(card["cli_installs"]["change"], 9)
+        self.assertEqual(len(card["cli_installs"]["line"]), 8)
+        self.assertIsNone(card["cli_installs"]["line"][5])
+
+    def test_card_change_is_missing_when_last_week_is_missing(self):
+        self.app.snapshot({"1": counts(1, 1)})
+        card = self.app.summary()["card"]
+        self.assertIsNone(card["server_installs"]["change"])
+
+    def test_releases_hide_zero_downloads_and_limit_to_ten(self):
+        data = {str(n): counts(1, 0) for n in range(1, 14)}
+        data["99"] = counts(0, 0)
+        self.app.snapshot(data)
+        summary = self.app.summary()
+        self.assertEqual(len(summary["github"]), 14)  # nothing deleted
+        self.assertEqual(len(summary["releases"]), 10)
+        self.assertEqual(summary["releases_total"], 13)
+        self.assertNotIn("99", [r["version"] for r in summary["releases"]])
+        self.assertEqual(len(self.app.summary(show_all=True)["releases"]), 13)
+
     def test_first_observation_this_week_is_marked_partial(self):
         self.app.snapshot({"1": counts(2, 3)})
         self.assertTrue(self.app.summary()["week"]["partial"])

@@ -32,6 +32,52 @@ def asset_kind(name):
     return None
 
 
+def visible_releases(github, limit=10):
+    """Releases with at least one download, newest first; limit=None keeps all."""
+    shown = [r for r in github if sum(f["downloads"] for f in r["files"]) > 0]
+    return shown if limit is None else shown[:limit]
+
+
+def week_history(snapshots, baseline, ours, today, weeks=8):
+    """Installs per UTC week (Monday start), oldest first. A week with no snapshot
+    of its own, or nothing to measure it against, is None, never zero."""
+    monday = today - dt.timedelta(days=today.weekday())
+    first_day = baseline[0][:10]
+    history = []
+    for back in range(weeks - 1, -1, -1):
+        start_day = monday - dt.timedelta(weeks=back)
+        lo, hi = start_day.isoformat(), (start_day + dt.timedelta(days=7)).isoformat()
+        inside = [row for row in snapshots if lo <= row[0][:10] < hi]
+        before = [row for row in snapshots if row[0][:10] < lo]
+        start = before[-1] if before else (baseline if first_day >= lo else None)
+        entry = {"week": lo, "server_installs": None, "cli_installs": None}
+        if inside and start and inside[-1][0] > start[0]:
+            end = inside[-1]
+            old, new = json.loads(start[1]), json.loads(end[1])
+            total = {"server": 0, "cli": 0}
+            for version, files in new.items():
+                for file, count in files.items():
+                    kind = asset_kind(file)
+                    if kind not in total:
+                        continue
+                    own = sum(1 for when, f, v, _ in ours if start[0] < when <= end[0] and f == file and v == version)
+                    total[kind] += max(0, max(0, count - old.get(version, {}).get(file, 0)) - own)
+            entry.update(server_installs=total["server"], cli_installs=total["cli"])
+        history.append(entry)
+    return history
+
+
+def home_card(history):
+    """The Home card: this week's two numbers, change from last week, 8-week line."""
+    now, last = history[-1], history[-2] if len(history) > 1 else {}
+    card = {}
+    for key in ("server_installs", "cli_installs"):
+        this, before = now[key], last.get(key)
+        card[key] = {"value": this, "change": None if this is None or before is None else this - before,
+                     "line": [week[key] for week in history]}
+    return card
+
+
 def timestamp():
     return dt.datetime.now(UTC).isoformat(timespec="microseconds")
 
@@ -131,14 +177,15 @@ class App:
             db.execute("INSERT INTO ours(at, file, version, source) VALUES (?, ?, ?, ?)",
                        (timestamp(), file, version, source))
 
-    def summary(self):
+    def summary(self, show_all=False):
         with self.lock, self.connect() as db:
             snapshots = db.execute("SELECT at, counts FROM snapshots_v2 ORDER BY at").fetchall()
             baseline = db.execute("SELECT at, counts FROM baseline_v2 WHERE id = 1").fetchone()
             ours = db.execute("SELECT at, file, version, source FROM ours ORDER BY id DESC").fetchall()
             error = self.error
         result = {"observed_from": None, "updated_at": None, "error": error, "week_error": None, "github": [],
-                  "week": None, "since_start": None,
+                  "week": None, "since_start": None, "history": [], "card": None,
+                  "releases": [], "releases_total": 0,
                   "ours": [dict(zip(("at", "file", "version", "source"), row)) for row in ours[:100]]}
         if not snapshots:
             return result
@@ -161,6 +208,11 @@ class App:
                 "cli_downloads": sum(f["downloads"] for f in files if asset_kind(f["file"]) == "cli"),
                 "others_server": sum(f["others"] for f in files if asset_kind(f["file"]) == "server"),
                 "others_cli": sum(f["others"] for f in files if asset_kind(f["file"]) == "cli")})
+
+        result["history"] = week_history(snapshots, baseline, ours, now.date())
+        result["card"] = home_card(result["history"])
+        result["releases_total"] = len(visible_releases(result["github"], None))
+        result["releases"] = visible_releases(result["github"], None if show_all else 10)
 
         def period(at, raw):
             baseline = json.loads(raw)
@@ -233,7 +285,7 @@ def make_handler(app):
                 return self.reply(200, (ROOT / filename).read_bytes(), kind)
             if path in ("/summary.json", "/api/summary"):
                 if self.guard(machine=path == "/summary.json"):
-                    return self.json(200, app.summary())
+                    return self.json(200, app.summary("all=1" in urlsplit(self.path).query))
                 return
             self.json(404, {"error": "not found"})
 

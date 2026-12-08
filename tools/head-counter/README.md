@@ -29,6 +29,10 @@ The first successful snapshot starts the observation window: **since start** cou
 
 `GET /summary.json` returns JSON with `observed_from`, `updated_at`, `error`, `week_error`, `github` (raw lifetime totals, per-file reports and counts of others per release), `week`, `since_start` (`server_installs`, `cli_installs` and per-release rows), and `ours` (latest reports). A null since-start means no successful snapshot; a null week also means the boundary snapshot is missing or stale. All timestamps are UTC.
 
+## Page and Home card
+
+The page opens on **Overview** (the Home card with this week's server and CLI installs, the change from last week and an 8-week line, the since-start total, and a weekly table). **Releases** lists releases with at least one download, newest 10, with **Show all**; releases with no downloads are hidden, nothing is deleted. **Ours** has the **+1 ours** form and our reports. Weekly history comes from the stored daily snapshots (UTC weeks, Monday start); a week with no snapshot shows as missing, not zero. `summary.json` carries the same data as `history`, `card`, `releases` and `releases_total`; `/api/summary?all=1` returns every release with downloads.
+
 ## Run it on its own
 
 Run from a copy of this folder. Create `./data` writable by uid 1000 and use HTTPS in front of the app.
