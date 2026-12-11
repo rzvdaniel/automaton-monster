@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Count public release downloads without contacting installed servers."""
+import contextlib
 import datetime as dt
 import hmac
 import json
@@ -36,7 +37,17 @@ def timestamp():
     return dt.datetime.now(UTC).isoformat(timespec="microseconds")
 
 
-def fetch_releases():
+def short_day(iso_date):
+    parsed = dt.date.fromisoformat(iso_date[:10])
+    return f"{parsed.day} {parsed.strftime('%b')}"
+
+
+def filter_releases(rows, limit=10):
+    visible = [r for r in rows if (r.get("server_installs") or 0) + (r.get("cli_installs") or 0) > 0]
+    return visible if limit is None else visible[:limit]
+
+
+def fetch_releases(published=None):
     releases = {}
     for page in range(1, 10001):
         request = Request(f"{API}?per_page=100&page={page}", headers={
@@ -56,7 +67,10 @@ def fetch_releases():
                     if not isinstance(count, int) or isinstance(count, bool) or count < 0:
                         raise ValueError("invalid download count")
                     counts[asset["name"]] = count
-            releases[tag.removeprefix("server-v")] = counts
+            version = tag.removeprefix("server-v")
+            releases[version] = counts
+            if published is not None and release.get("published_at"):
+                published[version] = release["published_at"]
         if len(batch) < 100:
             return releases
     raise ValueError("too many release pages")
@@ -81,11 +95,18 @@ class App:
                 CREATE TABLE IF NOT EXISTS baseline_v2 (id INTEGER PRIMARY KEY CHECK(id = 1), at TEXT NOT NULL, counts TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS ours (id INTEGER PRIMARY KEY, at TEXT NOT NULL, file TEXT NOT NULL,
                                                   version TEXT NOT NULL, source TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS release_meta (version TEXT PRIMARY KEY, published_at TEXT);
             """)
         os.chmod(self.db, 0o600)
 
+    @contextlib.contextmanager
     def connect(self):
-        return sqlite3.connect(self.db, timeout=30)
+        conn = sqlite3.connect(self.db, timeout=30)
+        try:
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def token_ok(self, supplied, expected):
         value = supplied[7:] if supplied.lower().startswith("bearer ") else ""
@@ -96,17 +117,22 @@ class App:
             return bool(headers.get("X-Automaton-Viewer-Role") and headers.get("X-Automaton-Viewer-Token"))
         return self.token_ok(headers.get("Authorization", ""), self.admin_token)
 
-    def snapshot(self, counts, at=None):
+    def snapshot(self, counts, at=None, published=None):
         at = at or timestamp()
         with self.lock, self.connect() as db:
             db.execute("INSERT OR IGNORE INTO baseline_v2 VALUES (1, ?, ?)", (at, json.dumps(counts)))
             db.execute("INSERT OR REPLACE INTO snapshots_v2 VALUES (?, ?, ?)", (at[:10], at, json.dumps(counts)))
+            if published:
+                for version, pub_at in published.items():
+                    if pub_at:
+                        db.execute("INSERT OR REPLACE INTO release_meta VALUES (?, ?)", (version, pub_at))
             self.error = None
 
     def refresh(self):
         try:
-            counts = fetch_releases()
-            self.snapshot(counts)
+            published = {}
+            counts = fetch_releases(published)
+            self.snapshot(counts, published=published)
         except Exception as error:
             with self.lock:
                 self.error = f"GitHub refresh failed ({type(error).__name__})"
@@ -136,14 +162,16 @@ class App:
             snapshots = db.execute("SELECT at, counts FROM snapshots_v2 ORDER BY at").fetchall()
             baseline = db.execute("SELECT at, counts FROM baseline_v2 WHERE id = 1").fetchone()
             ours = db.execute("SELECT at, file, version, source FROM ours ORDER BY id DESC").fetchall()
+            meta = dict(db.execute("SELECT version, published_at FROM release_meta").fetchall())
             error = self.error
         result = {"observed_from": None, "updated_at": None, "error": error, "week_error": None, "github": [],
-                  "week": None, "since_start": None,
+                  "week": None, "since_start": None, "weeks": [], "change": None, "releases_with_downloads": [],
                   "ours": [dict(zip(("at", "file", "version", "source"), row)) for row in ours[:100]]}
         if not snapshots:
             return result
         now = dt.datetime.now(UTC)
-        monday = (now - dt.timedelta(days=now.weekday())).date().isoformat()
+        current_monday = (now - dt.timedelta(days=now.weekday())).date()
+        monday = current_monday.isoformat()
         first_at, first_raw = baseline
         latest_at, latest_raw = snapshots[-1]
         before_week = [row for row in snapshots if row[0][:10] < monday]
@@ -156,28 +184,32 @@ class App:
                 own = sum(1 for _, f, v, _ in ours if f == file and v == version)
                 files.append({"file": file, "downloads": count, "ours": own, "others": max(0, count - own)})
             result["github"].append({
-                "version": version, "files": files,
+                "version": version, "published_at": meta.get(version), "files": files,
                 "server_downloads": sum(f["downloads"] for f in files if asset_kind(f["file"]) == "server"),
                 "cli_downloads": sum(f["downloads"] for f in files if asset_kind(f["file"]) == "cli"),
                 "others_server": sum(f["others"] for f in files if asset_kind(f["file"]) == "server"),
                 "others_cli": sum(f["others"] for f in files if asset_kind(f["file"]) == "cli")})
 
-        def period(at, raw):
-            baseline = json.loads(raw)
+        def period(start_at, start_raw, end_at=None, end_raw=None, cap_ours=False):
+            old_map = json.loads(start_raw)
+            cur_map = json.loads(end_raw) if end_raw is not None else latest
+            end_ts = end_at if end_at is not None else latest_at
             rows = []
-            for version, counts in sorted(latest.items(), reverse=True):
-                old = baseline.get(version, {})
+            for version, counts in sorted(cur_map.items(), reverse=True):
+                old = old_map.get(version, {})
                 values = {}
                 for file, count in counts.items():
                     downloaded = max(0, count - old.get(file, 0))
-                    own = sum(1 for when, f, v, _ in ours if at < when and f == file and v == version)
+                    own = sum(1 for when, f, v, _ in ours
+                              if start_at < when and (not cap_ours or when <= end_ts) and f == file and v == version)
                     values[file] = max(0, downloaded - own)
-                rows.append({"version": version,
+                rows.append({"version": version, "published_at": meta.get(version),
                              "server_installs": sum(n for f, n in values.items() if asset_kind(f) == "server"),
                              "cli_installs": sum(n for f, n in values.items() if asset_kind(f) == "cli")})
-            return {"from": at, "to": latest_at, "server_installs": sum(r["server_installs"] for r in rows),
+            return {"from": start_at, "to": end_ts, "server_installs": sum(r["server_installs"] for r in rows),
                     "cli_installs": sum(r["cli_installs"] for r in rows), "releases": rows}
-        sunday = (now - dt.timedelta(days=now.weekday() + 1)).date().isoformat()
+
+        sunday = (current_monday - dt.timedelta(days=1)).isoformat()
         if latest_at[:10] < monday:
             result["week_error"] = "No snapshot this week."
         elif week_at[:10] < sunday:
@@ -185,8 +217,92 @@ class App:
         else:
             result["week"] = period(week_at, week_raw)
             result["week"]["partial"] = week_at[:10] >= monday
+            result["releases_with_downloads"] = filter_releases(result["week"]["releases"], limit=None)
         result["since_start"] = period(first_at, first_raw)
+
+        weeks = []
+        for offset in range(7, -1, -1):
+            w_mon = current_monday - dt.timedelta(days=7 * offset)
+            w_sun = w_mon + dt.timedelta(days=6)
+            w_mon_s, w_sun_s = w_mon.isoformat(), w_sun.isoformat()
+            prev_sun_s = (w_mon - dt.timedelta(days=1)).isoformat()
+            label = "This week" if offset == 0 else short_day(w_mon_s)
+            in_week = [row for row in snapshots if w_mon_s <= row[0][:10] <= w_sun_s]
+            if not in_week:
+                weeks.append({"week_start": w_mon_s, "label": label, "missing": True, "partial": False,
+                              "server_installs": None, "cli_installs": None})
+                continue
+            end_at, end_raw = in_week[-1]
+            before = [row for row in snapshots if row[0][:10] < w_mon_s]
+            if before:
+                start_at, start_raw = before[-1]
+                if start_at[:10] < prev_sun_s:
+                    weeks.append({"week_start": w_mon_s, "label": label, "missing": True, "partial": False,
+                                  "server_installs": None, "cli_installs": None})
+                    continue
+                partial = False
+            else:
+                start_at, start_raw = baseline
+                partial = True
+            p = period(start_at, start_raw, end_at, end_raw, cap_ours=(offset > 0))
+            weeks.append({"week_start": w_mon_s, "label": label, "missing": False, "partial": partial,
+                          "server_installs": p["server_installs"], "cli_installs": p["cli_installs"]})
+        result["weeks"] = weeks
+        if len(weeks) >= 2 and not weeks[-1]["missing"] and not weeks[-2]["missing"]:
+            result["change"] = {
+                "server": weeks[-1]["server_installs"] - weeks[-2]["server_installs"],
+                "cli": weeks[-1]["cli_installs"] - weeks[-2]["cli_installs"],
+                "prev_server": weeks[-2]["server_installs"],
+                "prev_cli": weeks[-2]["cli_installs"],
+            }
         return result
+
+
+def format_delta(delta):
+    if delta is None:
+        return ""
+    if delta > 0:
+        return f"▲ {delta}"
+    if delta < 0:
+        return f"▼ {abs(delta)}"
+    return "0"
+
+
+def build_home_card(summary):
+    week = summary.get("week")
+    change = summary.get("change")
+    weeks = summary.get("weeks") or []
+    present = [w for w in weeks if not w.get("missing")]
+    if week is None:
+        detail = summary.get("week_error") or summary.get("error") or "Waiting for the first snapshot."
+        tone = "warning" if (summary.get("error") or summary.get("week_error")) else "info"
+        return {"status": "Waiting for data", "detail": detail[:240], "tone": tone, "blocks": []}
+    srv = week["server_installs"]
+    cli = week["cli_installs"]
+    status = f"{srv} server · {cli} CLI this week"
+    if change is not None:
+        detail = f"Server {format_delta(change['server'])}, CLI {format_delta(change['cli'])} from last week"
+    else:
+        detail = "No previous week to compare yet"
+    tone = "warning" if summary.get("error") else "ok"
+    srv_label = f"Server ({format_delta(change['server'])})" if change is not None else "Server installs"
+    cli_label = f"CLI ({format_delta(change['cli'])})" if change is not None else "CLI installs"
+    blocks = [{
+        "type": "counters",
+        "items": [
+            {"label": srv_label[:40], "value": srv, "tone": "ok"},
+            {"label": cli_label[:40], "value": cli, "tone": "info"},
+        ],
+    }]
+    if len(present) >= 2:
+        blocks.append({
+            "type": "chart",
+            "kind": "line",
+            "title": "Server installs, last 8 weeks",
+            "labels": [w["label"] for w in present],
+            "series": [{"name": "Server installs", "tone": "info", "values": [w["server_installs"] for w in present]}],
+        })
+    return {"status": status[:80], "detail": detail[:240], "tone": tone, "blocks": blocks}
 
 
 def make_handler(app):
@@ -227,10 +343,12 @@ def make_handler(app):
             path = urlsplit(self.path).path
             if path == "/health":
                 return self.reply(200, b"ok", "text/plain")
-            if path in ("/", "/ui/app.css", "/ui/app.js", "/page.js"):
+            if path in ("/", "/ui/app.css", "/ui/app.js", "/page.js", "/page.css"):
                 filename = "index.html" if path == "/" else path[1:]
                 kind = "text/html; charset=utf-8" if path == "/" else ("text/css" if path.endswith(".css") else "text/javascript")
                 return self.reply(200, (ROOT / filename).read_bytes(), kind)
+            if path == "/api/home-card":
+                return self.json(200, build_home_card(app.summary()))
             if path in ("/summary.json", "/api/summary"):
                 if self.guard(machine=path == "/summary.json"):
                     return self.json(200, app.summary())

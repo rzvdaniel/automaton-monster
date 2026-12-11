@@ -10,7 +10,7 @@
       "image": "python:3.12-slim",
       "command": {
         "executable": "sh",
-        "arguments": ["-c", "python -m py_compile main.py && mkdir -p dist/ui && cp main.py index.html page.js dist/ && cp ui/app.css ui/app.js dist/ui/"],
+        "arguments": ["-c", "python -m py_compile main.py && mkdir -p dist/ui && cp main.py index.html page.js page.css dist/ && cp ui/app.css ui/app.js dist/ui/"],
         "workingDirectory": "."
       },
       "outputDirectory": "dist",
