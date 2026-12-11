@@ -50,7 +50,7 @@
       "summary": "Tracks server and CLI installer downloads from public Automaton releases, excluding our own checks.",
       "category": "Monitoring",
       "folder": "tools/head-counter",
-      "commit": "a4d806853e6e6a7df61d1f294060c861d9891d60",
+      "commit": "3f3f9b474a0637fd10da1d41b6a222def6144570",
       "minServerVersion": "0.2.168",
       "permissions": [],
       "movedFrom": {
