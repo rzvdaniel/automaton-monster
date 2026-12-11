@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Head Counter</title>
 <link rel="stylesheet" href="/ui/app.css">
+<link rel="stylesheet" href="/page.css">
 <script src="/ui/app.js" defer></script>
 <script src="/page.js" defer></script>
 </head>
@@ -16,37 +17,29 @@
 </div></header>
 <main class="a-page a-stack">
   <p id="message" class="a-note a-note--warning" hidden></p>
-  <section class="a-card">
-    <div class="a-card__head"><h2 class="a-card__title">This week, excluding ours</h2></div>
-    <div class="a-stats">
-      <div class="a-stat"><div class="a-stat__label">Server installs</div><div class="a-stat__value" id="server">—</div></div>
-      <div class="a-stat"><div class="a-stat__label">CLI installs</div><div class="a-stat__value" id="cli">—</div></div>
-      <div class="a-stat"><div class="a-stat__label">Server installs since start</div><div class="a-stat__value" id="total">—</div></div>
+  <nav id="tabs" class="hc-tabs" role="tablist" aria-label="Head Counter views">
+    <button type="button" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button type="button" role="tab" data-tab="releases" aria-selected="false">Releases</button>
+    <button type="button" role="tab" data-tab="ours" aria-selected="false">Ours</button>
+  </nav>
+  <section id="panel-overview" class="a-stack" role="tabpanel"></section>
+  <section id="panel-releases" class="a-stack" role="tabpanel" hidden></section>
+  <section id="panel-ours" class="a-stack" role="tabpanel" hidden>
+    <div class="a-card">
+      <div class="a-card__head"><h2 class="a-card__title">Record one of ours</h2></div>
+      <p class="a-hint">For a download you did by hand, so it is not counted as someone else's.</p>
+      <form id="manual" class="hc-form-row">
+        <div class="a-field"><label class="a-label" for="version">Release</label><select class="a-input" id="version" required></select></div>
+        <div class="a-field"><label class="a-label" for="file">File</label><select class="a-input" id="file" required></select></div>
+        <button class="a-btn a-btn--primary" type="submit">+1 ours</button>
+      </form>
     </div>
-    <p class="a-card__foot">Downloads, not confirmed running servers.</p>
-    <p class="a-card__foot" id="window">Waiting for the first snapshot.</p>
+    <div class="a-card">
+      <div class="a-card__head"><h2 class="a-card__title">Recent reports from us</h2></div>
+      <div class="a-table-wrap"><table class="a-table"><thead><tr><th>When</th><th>Release</th><th>File</th><th>Source</th></tr></thead><tbody id="ours"></tbody></table></div>
+    </div>
   </section>
-  <section class="a-card">
-    <div class="a-card__head"><h2 class="a-card__title">This week by release</h2></div>
-    <div class="a-table-wrap"><table class="a-table"><thead><tr><th>Release</th><th class="a-num">Server installs</th><th class="a-num">CLI installs</th></tr></thead><tbody id="weekly"></tbody></table></div>
-  </section>
-  <section class="a-card">
-    <div class="a-card__head"><h2 class="a-card__title">GitHub totals</h2></div>
-    <div class="a-table-wrap"><table class="a-table"><thead><tr><th>Release</th><th class="a-num">Server downloads</th><th class="a-num">CLI downloads</th><th class="a-num">Others server</th><th class="a-num">Others CLI</th></tr></thead><tbody id="github"></tbody></table></div>
-    <p class="a-card__foot">Totals are cumulative on GitHub. Estimates subtract our reports and cannot identify individual people.</p>
-  </section>
-  <section class="a-card">
-    <div class="a-card__head"><h2 class="a-card__title">Record one of ours</h2></div>
-    <form id="manual" class="a-form">
-      <div class="a-field"><label class="a-label" for="version">Release</label><select class="a-input" id="version" required></select></div>
-      <div class="a-field"><label class="a-label" for="file">File downloaded</label><select class="a-input" id="file" required></select></div>
-      <button class="a-btn a-btn--primary" type="submit">+1 ours</button>
-    </form>
-  </section>
-  <section class="a-card">
-    <div class="a-card__head"><h2 class="a-card__title">Recent reports from us</h2></div>
-    <div class="a-table-wrap"><table class="a-table"><thead><tr><th>Time (UTC)</th><th>Release</th><th>File</th><th>Source</th></tr></thead><tbody id="ours"></tbody></table></div>
-  </section>
+  <section id="panel-home" class="a-stack" hidden></section>
 </main>
 </body>
 </html>

@@ -170,6 +170,64 @@ class CounterTests(unittest.TestCase):
             self.assertEqual(request("GET", "/api/summary", headers=admin)[0], 401)
             self.assertEqual(request("GET", "/api/summary", headers={"X-Automaton-Viewer-Role": "admin", "X-Automaton-Viewer-Token": "trusted"})[0], 200)
             self.assertEqual(request("POST", "/ours", body, auth)[0], 201)
+            status, card = request("GET", "/api/home-card")
+            self.assertEqual(status, 200)
+            self.assertIn("status", card)
+
+    def test_weekly_history_marks_missing_week_as_missing_not_zero(self):
+        now = dt.datetime.now(dt.timezone.utc)
+        mon = (now - dt.timedelta(days=now.weekday())).date()
+        w2_sun = mon - dt.timedelta(days=15)
+        w1_sun = mon - dt.timedelta(days=8)
+        w0_sun = mon - dt.timedelta(days=1)
+        self.app.snapshot({"1": counts(10, 20)}, f"{w2_sun}T12:00:00+00:00")
+        self.app.snapshot({"1": counts(16, 30)}, f"{w1_sun}T12:00:00+00:00")
+        self.app.snapshot({"1": counts(20, 38)}, f"{w0_sun}T12:00:00+00:00")
+        self.app.snapshot({"1": counts(25, 45)}, main.timestamp())
+        data = self.app.summary()
+        weeks = data["weeks"]
+        self.assertEqual(len(weeks), 8)
+        self.assertTrue(weeks[0]["missing"])
+        self.assertIsNone(weeks[0]["server_installs"])
+        self.assertIsNone(weeks[0]["cli_installs"])
+        self.assertFalse(weeks[-2]["missing"])
+        self.assertEqual((weeks[-2]["server_installs"], weeks[-2]["cli_installs"]), (4, 8))
+        self.assertFalse(weeks[-1]["missing"])
+        self.assertEqual((weeks[-1]["server_installs"], weeks[-1]["cli_installs"]), (5, 7))
+        self.assertEqual(data["change"], {"server": 1, "cli": -1, "prev_server": 4, "prev_cli": 8})
+
+    def test_zero_release_hiding_and_ten_row_limit_keep_storage(self):
+        now = dt.datetime.now(dt.timezone.utc)
+        mon = (now - dt.timedelta(days=now.weekday())).date()
+        sun = mon - dt.timedelta(days=1)
+        old = {f"1.0.{i:02d}": counts(0, 0) for i in range(1, 16)}
+        new = {f"1.0.{i:02d}": counts(i if i <= 12 else 0, 0) for i in range(1, 16)}
+        self.app.snapshot(old, f"{sun}T12:00:00+00:00")
+        self.app.snapshot(new, main.timestamp(), published={"1.0.12": "2026-12-11T10:00:00Z"})
+        data = self.app.summary()
+        self.assertEqual(len(data["github"]), 15)
+        self.assertEqual(len(data["releases_with_downloads"]), 12)
+        self.assertTrue(all(r["server_installs"] + r["cli_installs"] > 0 for r in data["releases_with_downloads"]))
+        self.assertEqual(len(main.filter_releases(data["week"]["releases"], limit=10)), 10)
+        self.assertEqual(data["releases_with_downloads"][0]["published_at"], "2026-12-11T10:00:00Z")
+
+    def test_home_card_values_and_eight_week_line(self):
+        self.assertEqual(main.build_home_card(self.app.summary())["status"], "Waiting for data")
+        now = dt.datetime.now(dt.timezone.utc)
+        mon = (now - dt.timedelta(days=now.weekday())).date()
+        w1_sun = mon - dt.timedelta(days=8)
+        w0_sun = mon - dt.timedelta(days=1)
+        self.app.snapshot({"1": counts(10, 20)}, f"{w1_sun}T12:00:00+00:00")
+        self.app.snapshot({"1": counts(20, 40)}, f"{w0_sun}T12:00:00+00:00")
+        self.app.snapshot({"1": counts(26, 52)}, main.timestamp())
+        card = main.build_home_card(self.app.summary())
+        self.assertEqual(card["status"], "6 server · 12 CLI this week")
+        self.assertIn("▼ 4", card["detail"])
+        counters = [b for b in card["blocks"] if b["type"] == "counters"][0]["items"]
+        self.assertEqual([c["value"] for c in counters], [6, 12])
+        chart = [b for b in card["blocks"] if b["type"] == "chart"][0]
+        self.assertEqual(chart["kind"], "line")
+        self.assertEqual(chart["series"][0]["values"], [0, 10, 6])
 
 
 if __name__ == "__main__":
